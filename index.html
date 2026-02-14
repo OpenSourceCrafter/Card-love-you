@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Love</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;500;700&display=swap');
+
+    body {
+        margin: 0;
+        font-family: "Prompt", sans-serif;
+        text-align: center;
+        /* เปลี่ยนพื้นหลังเป็นสีขาวครีมอมชมพูจางๆ สบายตา */
+        background-color: #fdfbfb; 
+        overflow: hidden; 
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .container {
+        width: 100%;
+        max-width: 600px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .page {
+        display: none;
+        padding: 30px 20px;
+        padding-bottom: 90px;
+        background: rgba(255, 255, 255, 0.95); /* พื้นหลังเกือบขาวทึบ */
+        border-radius: 25px;
+        backdrop-filter: blur(10px);
+        margin: 20px;
+        /* เปลี่ยนเงาจากสีชมพู เป็นสีเทาจางๆ ดูคลีนๆ */
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1); 
+        border: 1px solid rgba(255, 255, 255, 1);
+        position: relative;
+        min-height: 480px;
+        overflow-y: auto;
+    }
+
+    /* --- สไตล์รูปภาพ --- */
+    img.main-img {
+        width: 100%;
+        max-width: 260px;
+        height: 260px;
+        object-fit: cover;
+        border-radius: 20px;
+        /* ลดเงาสีชมพูลง */
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        margin-bottom: 20px;
+        border: 4px solid white;
+    }
+
+    .album-cover {
+        width: 220px;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 50%;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        margin: 20px auto;
+        /* เปลี่ยนขอบเป็นสีโทนกุหลาบ */
+        border: 5px solid #d48ba0; 
+        animation: spin 10s linear infinite;
+        animation-play-state: paused;
+    }
+    
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .small-img {
+        width: 140px;
+        height: auto;
+        margin-bottom: 10px;
+    }
+
+    /* ปรับสีตัวอักษรให้ดูแพงขึ้น (Dusty Rose / Dark Grey) */
+    h2 { color: #bf5b73; font-size: 24px; margin-bottom: 10px; }
+    h3 { color: #d68fa0; font-size: 18px; font-weight: 500; }
+
+    .typing-container {
+        display: block;
+        font-size: 16px;
+        color: #666; /* สีเทาเข้ม อ่านง่าย */
+        font-weight: 500;
+        margin: 10px auto;
+        width: 88%;
+        text-align: left;
+        line-height: 1.8;
+        text-indent: 40px;
+        min-height: 150px; 
+    }
+
+    .final-message {
+        display: none;
+        margin-top: 20px;
+        font-size: 24px;
+        font-weight: bold;
+        color: #bf5b73; /* เปลี่ยนเป็นสีโทนกุหลาบ */
+        text-align: center;
+        animation: fadeIn 2s;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .cursor {
+        display: inline-block;
+        width: 2px; height: 18px; background-color: #bf5b73;
+        margin-left: 2px; animation: blink 1s infinite; vertical-align: middle;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ปรับปุ่มเป็นโทนสีพาสเทล/กุหลาบ ไม่ฉูดฉาด */
+    button {
+        padding: 12px 35px;
+        margin: 10px;
+        border: none;
+        font-size: 18px;
+        border-radius: 50px;
+        /* Gradient แบบนุ่มนวล */
+        background: linear-gradient(45deg, #e09fac, #d48ba0);
+        color: white;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(212, 139, 160, 0.4);
+        transition: transform 0.2s;
+        touch-action: manipulation; 
+    }
+    button:hover { transform: translateY(-3px) scale(1.05); background: #cc7a90; }
+
+    .bottom-btn {
+        position: absolute; bottom: 30px; left: 50%;
+        transform: translateX(-50%); margin: 0;
+        width: max-content; z-index: 5;
+    }
+    .bottom-btn:hover { transform: translateX(-50%) scale(1.05); }
+
+    input {
+        padding: 12px; border-radius: 10px; 
+        border: 2px solid #e09fac; /* ขอบสีอ่อนลง */
+        font-size: 16px; text-align: center; outline: none; width: 80%; max-width: 250px;
+        color: #555;
+    }
+
+    .heart {
+        position: fixed; bottom: -50px; font-size: 24px;
+        pointer-events: none; z-index: 1; animation: floatUp linear forwards; 
+        opacity: 0.8; /* ให้หัวใจดูโปร่งๆ นิดนึง */
+    }
+    @keyframes floatUp { 
+        0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.8; }
+        100% { transform: translateY(-110vh) rotate(360deg) scale(1.5); opacity: 0; }
+    }
+</style>
+</head>
+<body>
+
+<audio id="bgm" loop>
+    <source src="bg.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+    
+    <div class="page" id="page1" style="display:block;">
+        <h2 style="margin-top: 10px;">สุขสันต์วันวาเลนไทน์</h2>
+        <h3 style="margin-bottom: 20px;">พร้อมเข้ามาในใจพี่ยัง ❤️</h3>
+        <img src="cat.jpg" class="main-img">
+        <br>
+        <div style="position: absolute; bottom: 30px; left: 0; right: 0;">
+            <button onclick="goToPage2WithAnimation()">พร้อมแล้ว</button>
+            <button id="deny1" onmouseover="escapeButton('deny1')" ontouchstart="escapeButton('deny1')">ยังไม่พร้อม</button>
+        </div>
+    </div>
+
+    <div class="page" id="page2">
+        <img src="love.gif" class="small-img" style="margin-top:10px;">
+        <h2>พี่มีเรื่องอยากจะบอก…</h2>
+        
+        <div class="typing-container">
+            <span id="typing-text"></span><span class="cursor" id="cursor"></span>
+        </div>
+
+        <div id="final-msg" class="final-message">
+            พี่เลยอยากจะบอกว่า...<br>
+            <span style="font-size: 28px; display:block; margin-top:10px;">พี่ชอบหนูนะ ❤️</span>
+        </div>
+
+        <button id="btnPage2" class="bottom-btn" onclick="goToMusicPage()" style="display:none;">หน้าต่อไป</button>
+    </div>
+
+    <div class="page" id="page3">
+        <h2 style="margin-top: 20px;">เพลงนี้สำหรับหนู</h2>
+        
+        <img src="muo.png" id="albumArt" class="album-cover" alt="Album Art">
+        
+        <div style="font-size: 18px; color: #777; margin-bottom: 5px; font-weight: 500;">
+            เพลง ที่สุดเลย 🎵
+        </div>
+
+        <audio controls id="songPlayer" style="width: 80%; margin-bottom: 20px;" onplay="rotateDisk()" onpause="stopDisk()">
+            <source src="love.mp3" type="audio/mpeg">
+        </audio>
+        <br>
+        
+        <button class="bottom-btn" onclick="stopSongAndNext()">หน้าต่อไป</button>
+    </div>
+
+    <div class="page" id="page4">
+        <h3 style="margin-top: 20px;">รู้ไหมพี่คนนี้ชอบใคร</h3>
+        <img src="Earth.jpg" class="main-img">
+        <br>
+        <input id="code" placeholder="กรอกชื่อคนน่ารัก..." type="text">
+        <br><br>
+        <button class="bottom-btn" onclick="checkCode()">หน้าต่อไป</button>
+    </div>
+
+    <div class="page" id="page5">
+        <img src="ask.jpg" class="main-img" style="margin-top: 20px;">
+        <h3>พี่ทำขนาดนี้สนใจมาเป็นแฟนพี่ยัง ❤️</h3>
+        <div style="position: absolute; bottom: 30px; left: 0; right: 0;">
+            <button onclick="nextPage(6)">ตกลง</button>
+            <button id="deny2" onmouseover="escapeButton('deny2')" ontouchstart="escapeButton('deny2')">ปฏิเสธ</button>
+        </div>
+    </div>
+
+    <div class="page" id="page6">
+        <img src="win.gif" class="main-img" style="margin-top: 20px;">
+        <h2>เย้ ในที่สุดพี่ก็ถึงฝั่งฝันแล้ว ❤️</h2>
+        <button class="bottom-btn" onclick="surprise()">กดเลย! เซอร์ไพรส์ 🎉</button>
+    </div>
+</div>
+
+<script>
+let bgm = document.getElementById("bgm");
+bgm.volume = 0.3; 
+
+function goToPage2WithAnimation() {
+    bgm.play().catch(e => console.log("Audio play failed"));
+    nextPage(2);
+    let longText = "หนูรู้ไหมตั้งแต่พี่คุยกับหนูมา หนูทำให้พี่เพ้อถึงหนูตลอดเลย ไม่มีเวลาไหนที่จะไม่คิดถึงหนูเลย ช่วงแรกๆ พี่อาจจะยังไม่เท่าไหร่ แต่หลังจากได้คุยกันนานเข้านานเข้า อยู่ๆ มันก็เริ่มรู้สึกดีขึ้นมา เริ่มชอบนั้นชอบนี่ รู้จักรอเวลาหนูไปไหน ชอบฟังเวลาหนูบ่นให้ฟัง...";
+    typeWriter(longText, "typing-text", "btnPage2");
+}
+
+function goToMusicPage() {
+    bgm.pause();
+    nextPage(3);
+}
+
+function stopSongAndNext() {
+    let song = document.getElementById("songPlayer");
+    song.pause(); 
+    bgm.play();
+    nextPage(4);
+}
+
+function nextPage(page) {
+    document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+    document.getElementById("page" + page).style.display = "block";
+}
+
+function rotateDisk() {
+    document.getElementById("albumArt").style.animationPlayState = "running";
+}
+function stopDisk() {
+    document.getElementById("albumArt").style.animationPlayState = "paused";
+}
+
+function typeWriter(text, elementId, buttonId) {
+    let i = 0;
+    let speed = 40;
+    let element = document.getElementById(elementId);
+    let button = document.getElementById(buttonId);
+    let cursor = document.getElementById("cursor");
+    let finalMsg = document.getElementById("final-msg");
+    
+    element.innerHTML = "";
+    button.style.display = "none";
+    finalMsg.style.display = "none";
+    cursor.style.display = "inline-block";
+
+    function typing() {
+        if (i < text.length) {
+            element.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(typing, speed);
+        } else {
+            cursor.style.display = "none";
+            finalMsg.style.display = "block";
+            button.style.display = "inline-block";
+        }
+    }
+    typing();
+}
+
+function escapeButton(id) {
+    const btn = document.getElementById(id);
+    btn.style.position = "fixed"; 
+    const maxWidth = window.innerWidth - btn.offsetWidth - 20; 
+    const maxHeight = window.innerHeight - btn.offsetHeight - 20;
+    const newX = Math.random() * maxWidth;
+    const newY = Math.random() * maxHeight;
+    btn.style.left = newX + "px";
+    btn.style.top = newY + "px";
+}
+
+function checkCode() {
+    let input = document.getElementById("code").value.trim();
+    let pass = ["เฟิร์น", "เฟิน", "น้องเฟิร์น", "fern"];
+    if (pass.includes(input.toLowerCase())) {
+        nextPage(5);
+    } else {
+        alert("ผิดครับ! ลองคิดดีๆ พี่ชอบใครน้าาา (ใบ้: ฟ.)");
+    }
+}
+
+function surprise() {
+    let heartInterval = setInterval(createHeart, 100);
+    setTimeout(() => {
+        clearInterval(heartInterval);
+    }, 4000);
+    alert("รักนะครับ เป็นแฟนกันนะ ❤️");
+}
+
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.innerHTML = "❤️";
+    heart.classList.add("heart");
+    heart.style.left = Math.random() * 100 + "vw";
+    let size = Math.random() * 30 + 20;
+    heart.style.fontSize = size + "px";
+    let duration = Math.random() * 3 + 3;
+    heart.style.animationDuration = duration + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => {
+        heart.remove();
+    }, duration * 1000);
+}
+</script>
+
+</body>
+</html>
